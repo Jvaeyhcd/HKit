@@ -10,9 +10,40 @@
 
 #define kCollectionViewHeight 178.0f
 #define kHcdSheetCellHeight 50.0f
-#define kHcdScreenHeight [UIScreen mainScreen].bounds.size.height
-#define kHcdScreenWidth [UIScreen mainScreen].bounds.size.width
 #define kHcdCellSpacing 7.0f
+
+/// 当前前台 window 的 bounds。iPhone Duo 展开/折叠、iPad 分屏时 App 场景尺寸会变化，
+/// 不能用 UIScreen.mainScreen.bounds（那始终是设备物理屏幕尺寸，展开态下会导致面板只覆盖一部分）。
+static CGRect HcdActionSheetCurrentScreenBounds(void) {
+    UIWindow *window = nil;
+    if (@available(iOS 13.0, *)) {
+        for (UIScene *scene in [UIApplication sharedApplication].connectedScenes) {
+            if (scene.activationState != UISceneActivationStateForegroundActive ||
+                ![scene isKindOfClass:[UIWindowScene class]]) {
+                continue;
+            }
+            UIWindowScene *windowScene = (UIWindowScene *)scene;
+            for (UIWindow *candidate in windowScene.windows) {
+                if (candidate.isKeyWindow) {
+                    window = candidate;
+                    break;
+                }
+            }
+            window = window ?: windowScene.windows.firstObject;
+            if (window) break;
+        }
+    }
+    if (window && window.bounds.size.width > 0 && window.bounds.size.height > 0) {
+        return window.bounds;
+    }
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+    return [UIScreen mainScreen].bounds;
+#pragma clang diagnostic pop
+}
+
+#define kHcdScreenHeight HcdActionSheetCurrentScreenBounds().size.height
+#define kHcdScreenWidth HcdActionSheetCurrentScreenBounds().size.width
 
 @class HcdActionSheet;
 

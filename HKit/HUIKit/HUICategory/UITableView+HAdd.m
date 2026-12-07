@@ -65,6 +65,7 @@
     cell.backgroundView = testView;
 }
 - (void)addLineforPlainCell:(UITableViewCell *)cell forRowAtIndexPath:(NSIndexPath *)indexPath withLeftSpace:(CGFloat)leftSpace{
+    NSLog(@"-----------------addLineforPlainCell");
     [self addLineforPlainCell:cell forRowAtIndexPath:indexPath withLeftSpace:leftSpace hasSectionLine:YES];
 }
 
